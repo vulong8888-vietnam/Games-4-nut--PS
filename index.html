@@ -662,11 +662,23 @@
     if (!f) return;
     var id = gameId(f, sys.value);
     var rec = { id: id, name: f.name.replace(/\.[^.]+$/, ''), file: f.name, system: sys.value, size: f.size, blob: f, added: Date.now(), lastPlayed: Date.now() };
-    dbGet('games', id).then(function (old) {
+    say('Đang đọc file game...');
+    /* Safari trên iPad hay làm hỏng file lưu dạng Blob, nên lưu dạng dữ liệu thô (ArrayBuffer) */
+    new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(r.result); };
+      r.onerror = function () { rej(r.error || new Error('không đọc được file')); };
+      r.readAsArrayBuffer(f);
+    }).then(function (buf) {
+      if (!buf || !buf.byteLength) throw new Error('file rỗng hoặc iPad không cho đọc file này. Thử copy file vào mục "Trên iPad" trong ứng dụng Tệp rồi chọn lại');
+      rec.buf = buf; rec.blob = new Blob([buf]);
+      return dbGet('games', id);
+    }).then(function (old) {
       if (old) rec.added = old.added;
-      return dbPut('games', rec).catch(function () { say('Không lưu được game vào thư viện, vẫn chơi được lần này.'); });
+      return dbPut('games', Object.assign({}, rec, { blob: undefined })).catch(function () { say('Không lưu được game vào thư viện, vẫn chơi được lần này.'); });
     }).then(function () { return statesOf(id).catch(function () { return {}; }); })
-      .then(function (map) { launch(rec, latestSlot(map)); });
+      .then(function (map) { launch(rec, latestSlot(map)); })
+      .catch(function (e) { say('Không mở được game: ' + (e && e.message || e)); });
   });
 
   /* ---------- mã cheat ---------- */
@@ -1312,7 +1324,9 @@
       return g.system === 'psx' ? dbGet('bios', 'psx').catch(function () { return null; }) : null;
     }).then(function (b) {
       var biosBlob = b && b.blob ? b.blob : (g.system === 'psx' && bios.files[0] ? bios.files[0] : null);
-      var romUrl = URL.createObjectURL(g.blob);
+      var gb = g.buf ? new Blob([g.buf]) : g.blob;
+      if (!gb || !(gb.size > 0)) throw new Error('file game trong thư viện bị hỏng (Safari có thể đã xoá). Hãy xoá game này rồi thêm lại bằng nút Chọn file game');
+      var romUrl = URL.createObjectURL(gb);
       urls.push(romUrl);
       var biosUrl = '';
       if (biosBlob) { biosUrl = URL.createObjectURL(biosBlob); urls.push(biosUrl); }
@@ -1324,7 +1338,8 @@
       started = false;
       autoBlocked = !!resume;
       g.lastPlayed = Date.now();
-      dbPut('games', g).catch(function () {});
+      var keep = Object.assign({}, g); if (keep.buf) delete keep.blob;
+      dbPut('games', keep).catch(function () {});
 
       var doc = '<!doctype html><html><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -1363,6 +1378,9 @@
       say(resume ? 'Đang mở game, sẽ vào lại ' + slotName(resume) + '...' : 'Đang mở game...');
       refreshSlotSelect();
       stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function (e) {
+      var m = 'Không mở được game: ' + (e && e.message || e);
+      lastErrors.push(m); say(m);
     });
   }
 
