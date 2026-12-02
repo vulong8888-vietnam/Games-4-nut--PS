@@ -2,7 +2,7 @@
   "name": "retro-player",
   "version": "1.0.0",
   "private": true,
-  "description": "Retro Player: chơi game NES, Mega Drive, SNES, PS1 từ file bạn tải về",
+  "description": "Retro Player: chơi game NES, Mega Drive, SNES, PS1, N64, PSP, Saturn từ file bạn tải về",
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0"

@@ -133,6 +133,11 @@
   .abgrp { display: grid; grid-template-columns: auto auto; gap: 10px 12px; justify-items: center; align-items: center; background: #26262c; border-radius: 8px; padding: 10px 12px; }
   .rb { width: 54px; height: 54px; padding: 0; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 3px 0 var(--red-down); }
   .rb.on { background: var(--red-down); box-shadow: none; transform: translateY(3px); }
+  .six-only { display: none; }
+  .pad8.six .nes-only { display: none; }
+  .pad8.six .six-only { display: block; }
+  .pad8.six .abgrp { grid-template-columns: repeat(3, auto); gap: 8px 10px; }
+  .pad8.six .rb { width: 46px; height: 46px; font-size: 14px; }
   .rb.ab { grid-column: 1 / 3; width: 84px; height: 38px; border-radius: 19px; font-size: 13px; }
   .fsexit { display: none; }
   .player.fs .fsexit { display: block; position: absolute; z-index: 5; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); background: rgba(0, 0, 0, 0.6); color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 18px; padding: 8px 14px; font-size: 13px; font-weight: 600; opacity: 0.85; }
@@ -200,7 +205,7 @@
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="14" width="60" height="36" rx="9" fill="#cfcac0"/><rect x="2" y="43" width="60" height="7" rx="4" fill="#a9a499"/><rect x="2" y="14" width="60" height="4" rx="2" fill="#ff7a63"/><rect x="26" y="24" width="14" height="14" rx="3" fill="#26262c"/><path d="M12 29h14M19 22v14" stroke="#14141a" stroke-width="5" stroke-linecap="square" fill="none"/><circle cx="47" cy="33" r="4" fill="#c8202a"/><circle cx="56" cy="33" r="0" fill="#c8202a"/></svg>
     <div>
       <h1>Retro <span>Player</span></h1>
-      <div class="sub">NES · Mega Drive · SNES · PS1</div>
+      <div class="sub">NES · Mega Drive · SNES · PS1 · bản 5</div>
     </div>
   </header>
 
@@ -210,6 +215,10 @@
       <option value="segaMD">Mega Drive / Genesis (6 nút)</option>
       <option value="snes">SNES (6 nút)</option>
       <option value="psx">PlayStation 1</option>
+      <option value="n64">Nintendo 64</option>
+      <option value="psp">PSP (PlayStation Portable)</option>
+      <option value="segaCD">Sega CD / Mega CD</option>
+      <option value="segaSaturn">Sega Saturn</option>
       <option value="gb">Game Boy / Color</option>
       <option value="gba">Game Boy Advance</option>
       <option value="segaMS">Master System / Game Gear</option>
@@ -222,9 +231,9 @@
       <input id="rom" class="vh" type="file">
       <button class="primary" id="play" disabled>Chơi</button>
     </div>
-    <span class="hint" id="romHint">Hỗ trợ .nes .md .gen .smd .sfc .smc .gb .gba .cue .chd .pbp .iso .zip</span>
+    <span class="hint" id="romHint">Hỗ trợ .nes .md .gen .smd .sfc .smc .gb .gba .cue .chd .pbp .iso .z64 .n64 .cso .zip</span>
     <div class="field" id="biosField" hidden>
-      <label for="bios">BIOS PS1 (không bắt buộc)</label>
+      <label for="bios" id="biosLabel">BIOS (không bắt buộc)</label>
       <input id="bios" type="file">
       <span class="hint" id="biosHint">Nhiều game chạy được không cần BIOS. Nếu game không lên hình, nạp file BIOS PS1 của bạn vào đây. BIOS chỉ cần nạp một lần.</span>
     </div>
@@ -242,9 +251,15 @@
         <div class="pill8"><button type="button" data-hold="START" aria-label="Start"></button>START</div>
       </div>
       <div class="abgrp">
-        <button type="button" class="rb ab" data-hold="AB" aria-label="A và B cùng lúc">A+B</button>
-        <button type="button" class="rb" data-hold="B" aria-label="Nút B">B</button>
-        <button type="button" class="rb" data-hold="A" aria-label="Nút A">A</button>
+        <button type="button" class="rb ab nes-only" data-hold="AB" aria-label="A và B cùng lúc">A+B</button>
+        <button type="button" class="rb nes-only" data-hold="B" aria-label="Nút B">B</button>
+        <button type="button" class="rb nes-only" data-hold="A" aria-label="Nút A">A</button>
+        <button type="button" class="rb six-only" data-hold="MX" aria-label="Nút X">X</button>
+        <button type="button" class="rb six-only" data-hold="MY" aria-label="Nút Y">Y</button>
+        <button type="button" class="rb six-only" data-hold="MZ" aria-label="Nút Z">Z</button>
+        <button type="button" class="rb six-only" data-hold="MA" aria-label="Nút A">A</button>
+        <button type="button" class="rb six-only" data-hold="MB" aria-label="Nút B">B</button>
+        <button type="button" class="rb six-only" data-hold="MC" aria-label="Nút C">C</button>
       </div>
     </div>
   </div>
@@ -380,7 +395,8 @@
   var CDN = 'https://cdn.emulatorjs.org/stable/data/';
   var SYSTEMS = {
     nes: 'NES', segaMD: 'Mega Drive', snes: 'SNES', psx: 'PS1',
-    gb: 'Game Boy', gba: 'GBA', segaMS: 'Master System'
+    gb: 'Game Boy', gba: 'GBA', segaMS: 'Master System',
+    n64: 'Nintendo 64', psp: 'PSP', segaCD: 'Sega CD', segaSaturn: 'Saturn'
   };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -505,24 +521,27 @@
     sfc: 'snes', smc: 'snes',
     gb: 'gb', gbc: 'gb', gba: 'gba',
     sms: 'segaMS', gg: 'segaMS',
+    z64: 'n64', n64: 'n64', v64: 'n64', cso: 'psp',
     cue: 'psx', chd: 'psx', pbp: 'psx', iso: 'psx', img: 'psx', ccd: 'psx'
   };
 
   function syncSystem() {
-    biosField.hidden = sys.value !== 'psx';
+    var BN = { psx: 'PS1', segaCD: 'Sega CD', segaSaturn: 'Saturn' };
+    biosField.hidden = !BN[sys.value];
+    $('biosLabel').textContent = 'BIOS ' + (BN[sys.value] || '') + ' (không bắt buộc)';
+    biosHint.textContent = 'Nhiều game chạy được không cần BIOS. Nếu game không lên hình, nạp file BIOS ' + (BN[sys.value] || '') + ' của bạn vào đây. BIOS chỉ cần nạp một lần cho mỗi hệ máy.';
+    dbGet('bios', sys.value).then(function (b) {
+      if (b) biosHint.textContent = 'Đã lưu BIOS: ' + b.name + '. Chọn file khác nếu muốn thay.';
+    }).catch(function () {});
     try { localStorage.setItem('retro-system', sys.value); } catch (e) {}
   }
   sys.addEventListener('change', syncSystem);
   syncSystem();
 
-  dbGet('bios', 'psx').then(function (b) {
-    if (b) biosHint.textContent = 'Đã lưu BIOS: ' + b.name + '. Chọn file khác nếu muốn thay.';
-  }).catch(function () {});
-
   bios.addEventListener('change', function () {
     var f = bios.files[0];
     if (!f) return;
-    dbPut('bios', { id: 'psx', name: f.name, blob: f }).then(function () {
+    dbPut('bios', { id: sys.value, name: f.name, blob: f }).then(function () {
       biosHint.textContent = 'Đã lưu BIOS: ' + f.name;
     }).catch(function () { biosHint.textContent = 'Không lưu được BIOS, sẽ dùng cho lần chơi này.'; });
   });
@@ -785,8 +804,10 @@
   });
 
   /* ---------- tay cầm 8 hướng ---------- */
-  var PAD_SYSTEMS = { nes: 1, gb: 1, segaMS: 1 };
-  var BTN_IDS = { A: [8], B: [0], AB: [8, 0], SELECT: [2], START: [3] };
+  var PAD_SYSTEMS = { nes: 1, gb: 1, segaMS: 1, segaMD: 1, segaCD: 1 };
+  var SIX_SYSTEMS = { segaMD: 1, segaCD: 1 };
+  /* số hiệu nút kiểu RetroPad; Mega Drive: A=Y, B=B, C=A, X=L, Y=X, Z=R */
+  var BTN_IDS = { A: [8], B: [0], AB: [8, 0], SELECT: [2], START: [3], MA: [1], MB: [0], MC: [8], MX: [10], MY: [9], MZ: [11] };
   var holds = {}, dirOn = { 4: 0, 5: 0, 6: 0, 7: 0 };
   var remoteSend = null;   /* khác null khi máy này đang làm tay cầm người chơi 2 */
 
@@ -892,6 +913,7 @@
     var show = hideEjs && !(slots && slots[0] && slots[0].dc && slots[0].dc.readyState === 'open');
     if (!show && pad8.classList.contains('on')) releaseAll();
     pad8.classList.toggle('on', show);
+    pad8.classList.toggle('six', !!(current && SIX_SYSTEMS[current.system]));
     try {
       var doc = frame && frame.contentDocument;
       if (doc && doc.head) {
@@ -912,7 +934,7 @@
 
   /* ---------- chơi 2 người bằng 2 điện thoại ---------- */
   var ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
-  var P2_IDS = { 0: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1 };
+  var P2_IDS = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1 };
   var twop = document.querySelector('.twop'), roleHostBtn = $('roleHost'), rolePadBtn = $('rolePad'), roleHint = $('roleHint');
   function setRole(r, persist) {
     if (r !== 'host' && r !== 'pad') r = null;
@@ -1256,6 +1278,8 @@
   window.__retroError = function (msg) {
     lastErrors.push(String(msg).slice(0, 200));
     if (lastErrors.length > 6) lastErrors.shift();
+    /* lỗi vặt của trình duyệt (xin quyền âm thanh, xoay màn hình, toàn màn hình...) không làm game dừng: chỉ ghi lại, không báo đỏ */
+    if (/permission|notallowed|not allowed|denied|aborterror|resizeobserver|script error/i.test(String(msg)) && (started || /permission|denied|notallowed/i.test(String(msg)))) return;
     var el = $('errLine');
     el.textContent = 'Trình giả lập báo lỗi: ' + String(msg).slice(0, 160);
     el.hidden = false;
@@ -1321,9 +1345,9 @@
     setTab('play', false);
     var prior = frame ? stop() : Promise.resolve();
     prior.then(function () {
-      return g.system === 'psx' ? dbGet('bios', 'psx').catch(function () { return null; }) : null;
+      return (g.system === 'psx' || g.system === 'segaCD' || g.system === 'segaSaturn') ? dbGet('bios', g.system).catch(function () { return null; }) : null;
     }).then(function (b) {
-      var biosBlob = b && b.blob ? b.blob : (g.system === 'psx' && bios.files[0] ? bios.files[0] : null);
+      var biosBlob = b && b.blob ? b.blob : (sys.value === g.system && bios.files[0] ? bios.files[0] : null);
       var gb = g.buf ? new Blob([g.buf]) : g.blob;
       if (!gb || !(gb.size > 0)) throw new Error('file game trong thư viện bị hỏng (Safari có thể đã xoá). Hãy xoá game này rồi thêm lại bằng nút Chọn file game');
       var romUrl = URL.createObjectURL(gb);
