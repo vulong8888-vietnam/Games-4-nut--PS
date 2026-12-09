@@ -54,6 +54,7 @@
 
   .top { display: flex; align-items: center; gap: 12px; padding: 2px 2px 4px; }
   .logo { width: 38px; height: 38px; flex: none; }
+  .ver { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 4px; }
   .top .sub { font-size: 12px; color: var(--muted); }
 
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
@@ -189,6 +190,58 @@
   .info { gap: 10px; }
   .info h2 { margin-top: 4px; }
 
+
+  /* ===== tab Chơi: gọn trong đúng một màn hình, không cuộn ===== */
+  body.tab-play { height: 100vh; height: 100dvh; overflow: hidden; padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+  body.tab-play .wrap { height: 100%; gap: 8px; }
+  body.tab-play .top { padding: 0; gap: 8px; }
+  body.tab-play .logo { width: 26px; height: 26px; }
+  body.tab-play h1 { font-size: 15px; }
+  body.tab-play .top .sub { display: none; }
+  body.tab-play .add { padding: 10px; gap: 8px; }
+  body.tab-play .add select { min-height: 40px; padding: 8px 10px; }
+  body.tab-play .filebtn { min-height: 40px; }
+  body.tab-play .addrow button { min-height: 40px; padding: 8px 16px; }
+  body.tab-play .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; }
+  body.tab-play #romHint:empty { display: none; }
+  body.tab-play.playing .add { display: none; }
+  body.tab-play .player { flex: 1 1 0; min-height: 0; gap: 8px; }
+  body.tab-play .stage { flex: 1 1 0; min-height: 0; max-height: none; aspect-ratio: auto; width: 100%; }
+  body.tab-play .stage .empty { padding: 12px; font-size: 13px; }
+  body.tab-play .pad8 { padding: 8px 10px; gap: 0 8px; grid-template-columns: auto 1fr auto; flex: none; }
+  .nowbar { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 4px; font-size: 13px; font-weight: 600; }
+  .nowbar[hidden] { display: none; }
+  .nowbar .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .nowbar .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toolbar { padding: 8px; gap: 6px; }
+  .toolbar .r1 { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+  .toolbar .r1 select { flex: 1 1 0; min-width: 0; width: auto; min-height: 38px; padding: 6px 8px; font-size: 13px; text-overflow: ellipsis; }
+  .toolbar .r1 button { flex: none; min-height: 38px; padding: 6px 10px; font-size: 13px; }
+  .toolbar .r1 .icon { padding: 6px 9px; display: grid; place-items: center; }
+  .toolbar .r2 { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; }
+  .toolbar .r2 .status { flex: 1 1 0; min-width: 0; font-size: 12px; min-height: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toolbar .r2 .chk { flex: none; display: flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
+  .toolbar .r2 .chk input { width: 16px; height: 16px; margin: 0; }
+  .linkbtn { flex: none; background: transparent; color: var(--muted); border: 0; padding: 4px 2px; min-height: 0; font-size: 12px; font-weight: 500; text-decoration: underline; }
+  body.tab-play #errLine { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  body.tab-play .diag { position: fixed; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 15; max-height: 45vh; overflow: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); }
+  .game .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+  .game .meta { min-width: 0; }
+  .games { grid-template-columns: minmax(0, 1fr); }
+  .games > li, .library { min-width: 0; }
+  .slots { min-width: 0; }
+  .game .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pad8 .dpad8 { width: min(112px, 29vw); height: min(112px, 29vw); }
+  .pad8 .dpad8 i { transform: rotate(var(--a)) translateY(calc(min(112px, 29vw) * 0.4)); }
+  .pad8 .dpad8 .knob { width: 38%; height: 38%; margin: 0; transform-origin: center; translate: -50% -50%; }
+  .pad8 .mid8 { grid-column: 2; grid-row: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .pad8 .abgrp { padding: 8px 10px; gap: 8px 10px; }
+  .pad8 .rb { width: min(50px, 12.5vw); height: min(50px, 12.5vw); font-size: 14px; }
+  .pad8 .rb.ab { width: min(76px, 19vw); height: 32px; }
+  .pad8.six .abgrp { gap: 6px 8px; }
+  .pad8.six .rb { width: min(40px, 10.2vw); height: min(40px, 10.2vw); font-size: 13px; }
+  .player.fs .pad8.on { grid-template-columns: auto 1fr auto; }
+
   body.role-pad .tabs { display: none; }
   body.role-pad .wrap > [data-panel]:not([data-panel~="pad"]) { display: none; }
   body.role-pad { padding-bottom: 24px; }
@@ -204,8 +257,8 @@
   <header class="top">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="14" width="60" height="36" rx="9" fill="#cfcac0"/><rect x="2" y="43" width="60" height="7" rx="4" fill="#a9a499"/><rect x="2" y="14" width="60" height="4" rx="2" fill="#ff7a63"/><rect x="26" y="24" width="14" height="14" rx="3" fill="#26262c"/><path d="M12 29h14M19 22v14" stroke="#14141a" stroke-width="5" stroke-linecap="square" fill="none"/><circle cx="47" cy="33" r="4" fill="#c8202a"/><circle cx="56" cy="33" r="0" fill="#c8202a"/></svg>
     <div>
-      <h1>Retro <span>Player</span></h1>
-      <div class="sub">NES · Mega Drive · SNES · PS1 · bản 5</div>
+      <h1>Retro <span>Player</span> <small class="ver">bản 6</small></h1>
+      <div class="sub">NES · Mega Drive · SNES · PS1</div>
     </div>
   </header>
 
@@ -239,6 +292,8 @@
     </div>
   </section>
 
+  <div class="nowbar" id="nowBar" data-panel="play" hidden><span class="dot"></span><span class="nm" id="nowName"></span></div>
+
   <div class="player" id="player" data-panel="play">
     <div class="stage" id="stage">
       <p class="empty">Chưa có game nào đang chạy. Chọn file game ở trên rồi bấm Chơi, hoặc mở một game trong tab Thư viện.</p>
@@ -266,17 +321,17 @@
 
   <div class="card toolbar" data-panel="play">
     <div class="r1">
-      <div class="slotgrp">
-        <select id="slot" aria-label="Ô lưu" disabled></select>
-        <button class="ghost" id="saveNow" disabled>Lưu</button>
-        <button class="ghost" id="loadSlot" disabled>Nạp</button>
-      </div>
+      <select id="slot" aria-label="Ô lưu" disabled></select>
+      <button class="ghost" id="saveNow" disabled>Lưu</button>
+      <button class="ghost" id="loadSlot" disabled>Nạp</button>
       <button class="ghost" id="stop" disabled>Dừng</button>
-      <button class="ghost" id="full" disabled>Toàn màn hình</button>
-      <button class="ghost" id="diagBtn">Chẩn đoán</button>
+      <button class="ghost icon" id="full" disabled aria-label="Toàn màn hình" title="Toàn màn hình"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
-    <label class="chk" for="useMyPad"><input type="checkbox" id="useMyPad" checked> Tay cầm 8 hướng của app</label>
-    <span class="status" id="status" role="status" aria-live="polite"></span>
+    <div class="r2">
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+      <label class="chk" for="useMyPad"><input type="checkbox" id="useMyPad" checked> Tay cầm app</label>
+      <button class="linkbtn" id="diagBtn" type="button">Chẩn đoán</button>
+    </div>
   </div>
 
   <div class="st" id="errLine" data-panel="play" hidden></div>
@@ -405,6 +460,7 @@
   function setTab(t, persist) {
     if (['play', 'library', 'pad', 'tips'].indexOf(t) < 0) t = 'play';
     wrapEl.setAttribute('data-tab', t);
+    document.body.classList.toggle('tab-play', t === 'play');
     Array.prototype.forEach.call(tabBtns, function (b) {
       if (b.getAttribute('data-tab') === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
@@ -414,6 +470,12 @@
     b.addEventListener('click', function () { setTab(b.getAttribute('data-tab'), true); window.scrollTo(0, 0); });
   });
   try { setTab(localStorage.getItem('retro-tab'), false); } catch (e) {}
+  document.body.classList.toggle('tab-play', wrapEl.getAttribute('data-tab') === 'play');
+  function setPlaying(name) {
+    document.body.classList.toggle('playing', !!name);
+    $('nowBar').hidden = !name;
+    $('nowName').textContent = name || '';
+  }
   var sys = $('system'), rom = $('rom'), bios = $('bios'), biosField = $('biosField');
   var playBtn = $('play'), saveBtn = $('saveNow'), loadBtn = $('loadSlot'), slotSel = $('slot'), stopBtn = $('stop'), fullBtn = $('full');
   var stage = $('stage'), romHint = $('romHint'), biosHint = $('biosHint');
@@ -1315,6 +1377,7 @@
     started = false;
     current = null;
     autoBlocked = false;
+    setPlaying('');
     stopBtn.disabled = true;
     fullBtn.disabled = true;
     saveBtn.disabled = true;
@@ -1391,6 +1454,7 @@
       stage.innerHTML = '';
       stage.appendChild(frame);
       frame.srcdoc = doc;
+      setPlaying(g.name);
       stopBtn.disabled = false;
       fullBtn.disabled = false;
       lastErrors = [];
