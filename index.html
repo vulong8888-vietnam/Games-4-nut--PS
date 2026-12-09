@@ -58,10 +58,13 @@
   .top .sub { font-size: 12px; color: var(--muted); }
 
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-  .add { display: grid; gap: 12px; }
+  .add { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .add > *, .wrap > *, .toolbar > *, .addrow > * { min-width: 0; }
+  .addrow button { flex: none; }
+  html, body { max-width: 100%; overflow-x: hidden; }
   .addrow { display: flex; gap: 10px; }
   .filebtn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px dashed #3a3f68; border-radius: 12px; padding: 0 14px; min-height: 46px; cursor: pointer; color: var(--muted); font-size: 14px; }
-  .filebtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .filebtn span { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .filebtn svg { flex: none; }
   .filebtn.has { border-style: solid; border-color: var(--line); color: var(--fg); }
   .filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -228,6 +231,7 @@
   .game .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
   .game .meta { min-width: 0; }
   .games { grid-template-columns: minmax(0, 1fr); }
+  .syssel { min-height: 36px; padding: 4px 8px; font-size: 13px; width: auto; max-width: 100%; border-radius: 10px; }
   .games > li, .library { min-width: 0; }
   .slots { min-width: 0; }
   .game .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -257,7 +261,7 @@
   <header class="top">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="14" width="60" height="36" rx="9" fill="#cfcac0"/><rect x="2" y="43" width="60" height="7" rx="4" fill="#a9a499"/><rect x="2" y="14" width="60" height="4" rx="2" fill="#ff7a63"/><rect x="26" y="24" width="14" height="14" rx="3" fill="#26262c"/><path d="M12 29h14M19 22v14" stroke="#14141a" stroke-width="5" stroke-linecap="square" fill="none"/><circle cx="47" cy="33" r="4" fill="#c8202a"/><circle cx="56" cy="33" r="0" fill="#c8202a"/></svg>
     <div>
-      <h1>Retro <span>Player</span> <small class="ver">bản 6</small></h1>
+      <h1>Retro <span>Player</span> <small class="ver">bản 8</small></h1>
       <div class="sub">NES · Mega Drive · SNES · PS1</div>
     </div>
   </header>
@@ -615,15 +619,56 @@
     $('romLabel').classList.toggle('has', !!f);
     if (!f) { romHint.textContent = ''; return; }
     var ext = f.name.split('.').pop().toLowerCase();
-    var guess = extMap[ext];
-    if (guess && guess !== sys.value) {
-      sys.value = guess;
-      syncSystem();
-      romHint.textContent = 'Đã tự chọn hệ máy theo đuôi file .' + ext + '. Đổi lại ở trên nếu chưa đúng.';
-    } else {
-      romHint.textContent = f.name;
+    function apply(guess, why) {
+      if (rom.files[0] !== f) return;
+      if (guess && guess !== sys.value) {
+        sys.value = guess;
+        syncSystem();
+        romHint.textContent = 'Đã tự chọn hệ máy theo ' + why + '. Đổi lại ở trên nếu chưa đúng.';
+      } else {
+        romHint.textContent = f.name;
+      }
     }
+    if (ext === 'zip') {
+      romHint.textContent = f.name;
+      zipNames(f).then(function (names) {
+        for (var i = 0; i < names.length; i++) {
+          var e2 = names[i].split('.').pop().toLowerCase();
+          if (extMap[e2] && e2 !== 'zip') { apply(extMap[e2], 'file .' + e2 + ' bên trong zip'); return; }
+        }
+        romHint.textContent = f.name + ' · không đoán được hệ máy, hãy tự chọn ở trên';
+      }).catch(function () {});
+      return;
+    }
+    apply(extMap[ext], 'đuôi file .' + ext);
   });
+
+  /* đọc tên các file bên trong .zip (danh sách nằm ở cuối file) để đoán hệ máy */
+  function readBuf(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+      r.readAsArrayBuffer(blob);
+    });
+  }
+  function zipNames(f) {
+    return readBuf(f.slice(Math.max(0, f.size - 70000))).then(function (tail) {
+      var dv = new DataView(tail), i = tail.byteLength - 22;
+      while (i >= 0 && dv.getUint32(i, true) !== 0x06054b50) i--;
+      if (i < 0) return [];
+      var cdSize = dv.getUint32(i + 12, true), cdOff = dv.getUint32(i + 16, true);
+      return readBuf(f.slice(cdOff, cdOff + cdSize)).then(function (cd) {
+        var d = new DataView(cd), u = new Uint8Array(cd), p = 0, out = [];
+        while (p + 46 <= cd.byteLength && d.getUint32(p, true) === 0x02014b50 && out.length < 50) {
+          var n = d.getUint16(p + 28, true), x = d.getUint16(p + 30, true), c = d.getUint16(p + 32, true);
+          out.push(new TextDecoder().decode(u.subarray(p + 46, p + 46 + n)));
+          p += 46 + n + x + c;
+        }
+        return out;
+      });
+    });
+  }
 
   /* ---------- thư viện ---------- */
   function fmtDate(t) {
@@ -662,6 +707,23 @@
 
         var btns = document.createElement('div');
         btns.className = 'btns';
+        var sysSel = document.createElement('select');
+        sysSel.className = 'syssel';
+        sysSel.setAttribute('aria-label', 'Hệ máy của game này');
+        Array.prototype.forEach.call(sys.options, function (o) {
+          var op = document.createElement('option');
+          op.value = o.value; op.textContent = o.textContent.replace(/\s*\(.*\)$/, '');
+          sysSel.appendChild(op);
+        });
+        sysSel.value = g.system;
+        sysSel.addEventListener('change', function () {
+          g.system = sysSel.value;
+          dbPut('games', Object.assign({}, g, g.buf ? { blob: undefined } : {})).then(function () {
+            sub.firstChild.textContent = (SYSTEMS[g.system] || g.system) + ' · ' + fmtSize(g.size || 0) + ' · ';
+            say('Đã đổi hệ máy thành ' + (SYSTEMS[g.system] || g.system) + '. Bấm Chơi để thử lại.');
+          });
+        });
+        btns.appendChild(sysSel);
         if (last) {
           var cont = document.createElement('button');
           cont.className = 'primary';
@@ -1348,10 +1410,15 @@
   };
 
   /* iframe gọi hàm này khi game đã chạy */
+  var blackHint = null;
   window.__retroStarted = function () {
     clearTimeout(loadTimer);
     $('errLine').hidden = true;
     started = true;
+    clearTimeout(blackHint);
+    blackHint = setTimeout(function () {
+      if (started && current) say('Màn hình đen? Có thể chọn sai hệ máy (đang chạy bằng ' + (SYSTEMS[current.system] || current.system) + '). Bấm Dừng, vào Thư viện đổi hệ máy rồi chơi lại.');
+    }, 12000);
     saveBtn.disabled = false;
     loadBtn.disabled = false;
     slotSel.disabled = false;
@@ -1377,6 +1444,7 @@
     started = false;
     current = null;
     autoBlocked = false;
+    clearTimeout(blackHint);
     setPlaying('');
     stopBtn.disabled = true;
     fullBtn.disabled = true;

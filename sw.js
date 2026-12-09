@@ -1,5 +1,5 @@
 /* Service worker: mở app offline, và nhớ trình giả lập đã tải để lần sau không cần mạng. */
-var VERSION = 'retro-v6';
+var VERSION = 'retro-v8';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 var EMU_HOST = 'cdn.emulatorjs.org';
 
